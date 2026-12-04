@@ -41,11 +41,24 @@ To pin a version, use the same sha in `uses: …@<sha>` and `with: kit-ref: <sha
 | What                 | Where                                                                                                     |
 | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | Display name         | input `review-name`                                                                                       |
+| Dependencies         | JS lockfiles are installed on their own; anything else through input `setup`, a shell command (see below) |
 | Models               | inputs `reviewer-model` / `security-model` / `merger-model`, options in `opencode/opencode.json`          |
 | Providers and data   | `opencode/opencode.json` + `openrouter-meter.mjs` (US providers, zero data retention, no data collection) |
 | What an agent checks | `.github/ai-review/opencode/agents/*.md`                                                                  |
 | Display threshold    | `MIN_CONFIDENCE` in `post-review.mjs` (0.6)                                                               |
 | Limits               | `--max-steps` / `--minutes` in the workflow                                                               |
+
+The reviewers run the project's tests in a shell with no network, so what they need is installed before. For a repo
+that is not JavaScript, pass the command:
+
+```yaml
+uses: mathieuletyrant/ai-pr-review/.github/workflows/review.yml@v1
+with:
+  setup: |
+    pipx install uv
+    uv venv --python 3.14
+    uv pip install -r requirements_test.txt
+```
 
 ## Nightly self-tuning
 

@@ -21,6 +21,10 @@ on:
       review-name:
         type: string
         default: AI
+      setup:
+        description: Shell command that prepares the checkout before the review (install dependencies, build). It runs with the network and without the OpenRouter key.
+        type: string
+        default: ''
       kit-ref:
         description: Ref of mathieuletyrant/ai-pr-review the scripts and agents come from; keep it equal to the @ref of `uses:`.
         type: string
@@ -201,6 +205,12 @@ jobs:
           elif [ -f bun.lockb ] || [ -f bun.lock ]; then npx -y bun install --frozen-lockfile
           elif [ -f package-lock.json ]; then npm ci
           fi
+      - name: Set up the checkout
+        if: inputs.setup != ''
+        continue-on-error: true
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: bash -euo pipefail -c "$SETUP"
       - name: Install opencode
         run: npm install --global "opencode-ai@$OPENCODE_VERSION"
       - uses: actions/download-artifact@v4
@@ -279,6 +289,12 @@ jobs:
           elif [ -f bun.lockb ] || [ -f bun.lock ]; then npx -y bun install --frozen-lockfile
           elif [ -f package-lock.json ]; then npm ci
           fi
+      - name: Set up the checkout
+        if: steps.empty.outputs.merged != 'true' && inputs.setup != ''
+        continue-on-error: true
+        env:
+          SETUP: ${{ inputs.setup }}
+        run: bash -euo pipefail -c "$SETUP"
       - name: Install opencode
         if: steps.empty.outputs.merged != 'true'
         run: npm install --global "opencode-ai@$OPENCODE_VERSION"
