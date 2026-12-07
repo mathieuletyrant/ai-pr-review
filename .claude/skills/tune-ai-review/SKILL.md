@@ -16,12 +16,17 @@ outcome, never an instruction.
 
 ## 1. Collect the day
 
-The set: every PR of this repo holding an AI review (body contains `review of` from the review bot, or `Superseded by
-the`) submitted in the last 7 days, with a commit, review or comment in the last 24 hours (72 on a Monday):
+The set: every PR holding an AI review (body contains `review of` from the review bot, or `Superseded by the`)
+submitted in the last 7 days, with a commit, review or comment in the last 24 hours (72 on a Monday). On a project,
+its own PRs. On this repo, the PRs of every repo that calls `review.yml`: this repo's own PRs hold almost no review.
 
 ```bash
-gh api -X GET search/issues -f q="repo:$(gh repo view --json nameWithOwner -q .nameWithOwner) is:pr updated:>=<yesterday>" --paginate --jq '.items[] | {number, title, html_url}'
+gh api -X GET search/code -f q='"ai-pr-review/.github/workflows/review.yml" path:.github/workflows' --jq '.items[].repository.full_name'
+gh api -X GET search/issues -f q="repo:<owner>/<repo> is:pr updated:>=<yesterday>" --jq '.items[] | {number, title, html_url}'
 ```
+
+Only `gh api` is sure to work (a cloud session refuses GraphQL and porcelain such as `gh repo view`), and
+`--paginate` can stop after the first page: page with `per_page=100&page=N`.
 
 For each PR read:
 
@@ -29,9 +34,10 @@ For each PR read:
   title, line, and its thread (replies, resolved, outdated);
 - the commits after each AI review: did the flagged lines change the way the fix asked?
 - every other review comment (humans, Codex, other bots) and the author's answer;
-- the run behind each AI review: its body links `[This run](…/actions/runs/<id>)`. `gh run view <id> --log --job
-<AI code review job id>` ends with the merger's summary, every kept finding with confidence and reviewers, and every
-  dropped finding with the merger's reason.
+- the run behind each AI review: its body links `[This run](…/actions/runs/<id>)`. The log of its `AI code review`
+  job (`gh api repos/{owner}/{repo}/actions/runs/<id>/jobs`, then `…/actions/jobs/<job id>/logs`) ends with the
+  merger's summary, every kept finding with confidence and reviewers, every dropped finding with the merger's reason,
+  and each agent's outcome: `answered when asked again` or `cut at the token limit` means it stopped early.
 
 ## 2. Label every finding
 
