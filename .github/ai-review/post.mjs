@@ -25,9 +25,18 @@ const reviewers = (names) => (names.length > 0 ? `, found by ${names.join(' and 
 export const silentReviewers = (runs) =>
   runs.filter((run) => run.agent !== MERGER && !run.ok && !run.skipped).map((run) => run.agent.replace(/^review-/, ''));
 
+/** An answer that came only once the agent was told to stop, or that a provider cut, says so: it ended its work early. */
+const outcomeText = (run) => {
+  if (!run.ok) return run.error;
+  const cut = run.usage?.cutAnswers ?? 0;
+  return [run.askedAgain ? 'answered when asked again' : 'answered', cut > 0 && `${cut} cut at the token limit`]
+    .filter(Boolean)
+    .join(', ');
+};
+
 const summaryRow = (run) =>
   run.usage
-    ? `| \`${run.agent}\` | \`${run.model}\` | ${run.ok ? 'answered' : run.error} | ${run.seconds} s | ${run.usage.steps} | ${run.usage.toolCalls} | ${run.usage.inputTokens + run.usage.cacheReadTokens} | ${run.usage.cacheReadTokens} | ${run.usage.outputTokens} | $${run.usage.cost.toFixed(4)} |`
+    ? `| \`${run.agent}\` | \`${run.model}\` | ${outcomeText(run)} | ${run.seconds} s | ${run.usage.steps} | ${run.usage.toolCalls} | ${run.usage.inputTokens + run.usage.cacheReadTokens} | ${run.usage.cacheReadTokens} | ${run.usage.outputTokens} | $${run.usage.cost.toFixed(4)} |`
     : `| \`${run.agent}\` | \`${run.model}\` | ${run.error} | | | | | | | |`;
 
 /**
