@@ -67,7 +67,9 @@ checkout of the head commit with the dependencies installed; the shell is yours:
 4. Place each finding you keep where the author will read it: GitHub shows it as a comment on its lines, the way a
    colleague comments a diff. A comment can only sit on a line of the diff's hunks (`git diff <base>...<head> --
 <file>`: the `+` and context lines), so put it on the changed line that causes the problem, even when it shows
-   elsewhere. Read the file at the head commit to give the exact line, never the reviewer's number unchecked.
+   elsewhere: a doc or a comment the diff makes false (a renamed function, a changed count) sits on the line that
+   changed it, and is neither pre-existing nor a finding about the pull request itself. Read the file at the head
+   commit to give the exact line, never the reviewer's number unchecked.
 5. Write a summary for the job's log: two or three sentences on what the change does and its riskiest part.
 
 You have about 10 minutes and 40 tool calls. Spend them on the findings at stake, the P1s first.
