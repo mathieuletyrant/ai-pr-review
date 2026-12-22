@@ -13,7 +13,7 @@
             "zdr": true,
             "require_parameters": true,
             "allow_fallbacks": true,
-            "sort": "throughput"
+            "sort": "price"
           }
         }
       },
