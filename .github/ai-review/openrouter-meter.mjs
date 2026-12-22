@@ -12,9 +12,11 @@ export const ROUTING = CONFIG.provider.openrouter.options.extraBody.provider;
 /**
  * The provider tried first for a model, before the rest of `ROUTING.only`: the cheapest one that keeps the prompt cache
  * in OpenRouter's activity of 2026-10-08 (GLM 5.3 cost $0.19 per million prompt tokens on DeepInfra, $0.71 on
- * Fireworks, which a throughput sort picked).
+ * Fireworks, which a throughput sort picked). DeepSeek V4.1 Flash 1214 goes by the list prices of 2026-12-22 instead:
+ * DeepInfra is the cheapest allowed provider outside the spot tiers, Fireworks the next.
  */
 export const PREFERRED_PROVIDERS = {
+  'deepseek/deepseek-v4.1-flash-1214': ['deepinfra', 'fireworks'],
   'deepseek/deepseek-v4.1-flash': ['together'],
   'z-ai/glm-5.3-flash': ['fireworks', 'together'],
   'z-ai/glm-5.3': ['deepinfra'],

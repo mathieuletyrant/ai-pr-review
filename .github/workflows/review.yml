@@ -11,13 +11,13 @@ on:
     inputs:
       reviewer-model:
         type: string
-        default: openrouter/deepseek/deepseek-v4.1-flash
+        default: openrouter/deepseek/deepseek-v4.1-flash-1214
       security-model:
         type: string
         default: openrouter/z-ai/glm-5.3-flash
       merger-model:
         type: string
-        default: openrouter/deepseek/deepseek-v4.1-flash
+        default: openrouter/deepseek/deepseek-v4.1-flash-1214
       review-name:
         type: string
         default: AI
