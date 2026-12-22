@@ -4,10 +4,10 @@ Multi-model AI code review for GitHub pull requests, as a reusable workflow. On 
 
 1. Three [opencode](https://opencode.ai) reviewers run in parallel, each in a checkout of the head commit with the
    dependencies installed and a sandboxed shell (its only network route is OpenRouter):
-   - `review-defects` (DeepSeek V4.1 Flash): bugs, edge cases, blast radius
-   - `review-standards` (DeepSeek V4.1 Flash): `CODING_STANDARDS.md`, the spec (title and description), the design
+   - `review-defects` (DeepSeek V4.1 Flash 1214): bugs, edge cases, blast radius
+   - `review-standards` (DeepSeek V4.1 Flash 1214): `CODING_STANDARDS.md`, the spec (title and description), the design
    - `review-security` (GLM 5.3 Flash): untrusted input to sink, scoping, secrets
-2. `review-merge` (DeepSeek V4.1 Flash) groups duplicates, tries to refute each finding against the code, and ranks
+2. `review-merge` (DeepSeek V4.1 Flash 1214) groups duplicates, tries to refute each finding against the code, and ranks
    what survives P1 / P2 / P3.
 3. One GitHub review is posted with inline comments, the previous one is collapsed, and a status comment shows the
    run's cost.
@@ -77,7 +77,7 @@ npm i -g opencode-ai@1.18.34
 gh api repos/<owner>/<repo>/pulls/<n> | jq '{pull_request: .}' > /tmp/event.json
 git checkout <head sha>
 OPENROUTER_API_KEY=… node .github/ai-review/run-agent.mjs --agent review-defects \
-  --model openrouter/deepseek/deepseek-v4.1-flash --event /tmp/event.json --out /tmp/defects.json
+  --model openrouter/deepseek/deepseek-v4.1-flash-1214 --event /tmp/event.json --out /tmp/defects.json
 ```
 
 The merger: `--agent review-merge --review defects=/tmp/defects.json --review standards=… --review security=…`.
